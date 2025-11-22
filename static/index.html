@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Array Demo</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;max-width:900px;margin:24px}
+    pre{background:#f4f4f4;padding:12px;border-radius:6px}
+    input,button{padding:8px;margin:4px}
+  </style>
+</head>
+<body>
+  <h1>Array demo</h1>
+
+  <section>
+    <h3>Текущий массив</h3>
+    <pre id="array">loading…</pre>
+    <button id="refresh">Обновить</button>
+  </section>
+
+  <section>
+    <h3>Установить массив (plain text или JSON)</h3>
+    <input id="newarray" style="width:60%" placeholder="Напр.,: 10 20 30 или [10,20,30]" />
+    <button id="set">Установить</button>
+  </section>
+
+  <section>
+    <h3>Операции</h3>
+    <button id="last">Показать последний</button>
+    <span id="lastval"></span>
+    <br/>
+    <button id="inc">Увеличить второй на 5</button>
+    <button id="inc10">Увеличить второй на 10</button>
+  </section>
+
+  <script>
+    const $ = sel => document.querySelector(sel)
+
+    async function getArray(){
+      const res = await fetch('/array')
+      const j = await res.json()
+      $('#array').textContent = JSON.stringify(j.array)
+    }
+
+    async function setArray(val){
+      const res = await fetch('/array', {method:'POST', body: val})
+      const j = await res.json()
+      $('#array').textContent = JSON.stringify(j.array)
+    }
+
+    async function getLast(){
+      const res = await fetch('/last')
+      if (!res.ok) return $('#lastval').textContent = 'error'
+      const txt = await res.text()
+      $('#lastval').textContent = txt
+    }
+
+    async function inc(by){
+      const res = await fetch('/increment?by='+by, {method:'POST'})
+      const j = await res.json()
+      $('#array').textContent = JSON.stringify(j.array)
+    }
+
+    $('#refresh').addEventListener('click', getArray)
+    $('#set').addEventListener('click', ()=> setArray($('#newarray').value))
+    $('#last').addEventListener('click', getLast)
+    $('#inc').addEventListener('click', ()=> inc(5))
+    $('#inc10').addEventListener('click', ()=> inc(10))
+
+    // initial
+    getArray()
+  </script>
+</body>
+</html>
